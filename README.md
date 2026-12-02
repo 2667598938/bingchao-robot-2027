@@ -57,13 +57,19 @@ ROSLander 是轮式移动操作臂，不是双足人形、四足、三轮或水�
 │   ├── 14-2026规则解读与关键变化.md
 │   ├── 15-实现引导速查.md
 │   ├── 16-新资料归档与去重.md
-│   └── 17-文件清单与入库状态.md
+│   ├── 17-文件清单与入库状态.md
+│   └── 18-原始附件归档清单.md
 ├── code/
 │   ├── README.md          # 代码入库说明与目录规划
 │   ├── competition/       # 原“智能安全赛—复合智能体”参考包，不是冰超代码
+│   ├── competition_deploy.zip
 │   └── deploy/            # 部署脚本与颜色阈值
+├── reference/
+│   ├── README.md
+│   └── raw/               # 原始 PDF/DOCX/RAR/ZIP/EXE 归档
 ├── assets/
-│   └── README.md          # 图片、结构图、测试照片
+│   ├── README.md          # 图片、结构图、测试照片
+│   └── 报名表/            # 4 页报名表截图，第 1 页已脱敏
 └── .gitignore
 ```
 
@@ -80,9 +86,9 @@ ROSLander 是轮式移动操作臂，不是双足人形、四足、三轮或水�
 | 多模态复合机器人开发平台技术手册 | 整机参数、接线、建图导航、镜像、校准、上下位机 | 平台 | `docs/07` |
 | 01 部署操作文档 / 02 调试步骤文档 | 八步部署、启动、服务/话题、标定、排错、回滚 | 平台 | `docs/10` |
 | `code/competition_deploy.zip` | `competition` ROS1 功能包、`install.sh`、动作组、离线 wheel | 原赛项参考 | `docs/13`、`docs/16` |
-| Python 深度学习教材 | 486 页智能车竞赛教材 | 通用基础参考 | 不入库 |
-| pythonProject1.zip | 旧版运动学/语音控制代码 | 旧版参考 | `docs/16` |
-| NoMachine 安装包 | Windows 远程桌面客户端 | 工具 | 不入库 |
+| Python 深度学习教材 | 486 页智能车竞赛教材 | 通用基础参考 | `reference/raw/textbook/` |
+| pythonProject1.zip | 旧版运动学/语音控制代码 | 旧版参考 | `reference/raw/legacy/` |
+| NoMachine 安装包 | Windows 远程桌面客户端 | 工具 | `reference/raw/tools/` |
 
 ## 当前状态
 
@@ -91,6 +97,7 @@ ROSLander 是轮式移动操作臂，不是双足人形、四足、三轮或水�
 - [x] 明确“冰超资料 / ROSLander 原赛项参考”边界
 - [ ] 把 07—16 从 `docs/` 迁到 `reference/rolander-security/`（当前先用 `docs/README.md` 标注）
 - [x] `competition` 完整部署包入库（`code/competition_deploy.zip`）
+- [x] 原始附件全量归档（`reference/raw/` + `assets/报名表/`）
 - [ ] 向组委会确认寒地表演赛高校队报名（icb.info@hrbeu.edu.cn）
 - [ ] 学校内部报名表提交
 - [ ] ROSLander 低温启动与续航测试
