@@ -4,8 +4,8 @@
 
 ## 命名建议
 
-- `roslender-front.jpg`
-- `ro slenderside.jpg`
+- `roslander-front.jpg`
+- `roslander-side.jpg`
 - `sampling-end-effector.png`
 - `test-ice-rink-01.jpg`
 - `demo-flow.png`
