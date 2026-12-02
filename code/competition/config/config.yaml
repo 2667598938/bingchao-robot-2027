@@ -1,0 +1,16 @@
+offset:
+- 0
+- 0.005
+- 0
+pick_location_time:
+- 3.8
+pick_stop_pixel_coordinate:
+- 327
+- 330
+place_stop_pixel_coordinate:
+- 320
+- 400
+shape_dist: 233.0
+shape_flat:
+- 0.9469026327133179
+- 1.0354838371276855
