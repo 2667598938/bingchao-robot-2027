@@ -14,6 +14,7 @@ code/
 ├── deploy/                   # 部署脚本与颜色阈值
 │   ├── install.sh
 │   └── lab_config.yaml
+├── competition_deploy.zip    # 完整部署包（含动作组、wheel）
 ├── bingchao_mission/         # 冰超新任务包（待建）
 └── README.md
 ```
@@ -39,12 +40,12 @@ competition/
 
 ## 二进制资源
 
-以下文件是二进制/大文件，未直接写入本仓库文本：
+完整部署包 `code/competition_deploy.zip` 已入库；以下二进制仍保留在 zip 内，未单独展开：
 
 - `ActionGroups/navigation_pick.d6a`（SQLite 动作组）
 - `pkgs/dt_apriltags-3.1.7-py3-none-manylinux2014_aarch64.whl`（离线依赖）
 
-它们保留在原始 `部署包.zip`，按《部署操作文档》安装到机器人：
+它们保留在 `code/competition_deploy.zip` 内，按《部署操作文档》安装到机器人：
 
 ```bash
 # 动作组
