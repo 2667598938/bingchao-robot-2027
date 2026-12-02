@@ -1,43 +1,75 @@
 # 机器人代码入库说明
 
-当前等待上传 ROSLander 全部相关代码。上传后按实际包名调整目录。
+本目录用于存放 ROSLander 机器人与比赛相关代码。当前已完成资料整理，代码按“原赛项参考包 + 冰超新任务包”组织。
 
-## 建议目录
+## 目录规划
 
 ```text
 code/
-├── ros2_ws/
+├── competition/              # 原“智能安全赛—复合智能体”功能包（参考/复用）
+│   ├── config/
+│   ├── launch/
+│   ├── scripts/navigation_transport/
 │   └── src/
-│       ├── roslender_bringup/        # 启动、底盘、传感器
-│       ├── roslender_nav/            # SLAM、导航、航点
-│       ├── roslender_vision/         # 深度相机、识别、标定
-│       ├── roslender_manipulation/   # 6DOF 机械臂、抓取
-│       └── bingchao_mission/         # 比赛任务状态机
-├── scripts/                          # 测试、数据处理、标定脚本
-├── config/                           # 参数、标定文件
-├── launch/                           # 一键启动
-└── tests/                            # 单元/集成测试
+├── deploy/                   # 部署脚本与颜色阈值
+│   ├── install.sh
+│   └── lab_config.yaml
+├── bingchao_mission/         # 冰超新任务包（待建）
+└── README.md
+```
+
+## 现有功能包结构（competition）
+
+```text
+competition/
+├── CMakeLists.txt / package.xml
+├── config/                   # 标定、move_base、TEB、costmap
+├── launch/                   # 运动学、麦克风、RViz、include
+├── scripts/navigation_transport/
+│   ├── position_correction_pick.launch   # 主启动
+│   ├── voice_control_navigation.py       # 主状态机 + 导航点
+│   ├── detect/get_tags.py                # AprilTag
+│   ├── calibration_position/             # 底盘颜色对齐
+│   ├── shape_recognition/                # 形状识别 + 夹取
+│   ├── core_pick/                        # 核心区计数/夹取
+│   ├── common/action_group_runner.py     # .d6a 动作组
+│   └── tools/debug_blue.py               # 蓝色识别诊断
+└── src/search_kinematics_solutions_node.py  # 机械臂正/逆解
+```
+
+## 二进制资源
+
+以下文件是二进制/大文件，未直接写入本仓库文本：
+
+- `ActionGroups/navigation_pick.d6a`（SQLite 动作组）
+- `pkgs/dt_apriltags-3.1.7-py3-none-manylinux2014_aarch64.whl`（离线依赖）
+
+它们保留在原始 `部署包.zip`，按《部署操作文档》安装到机器人：
+
+```bash
+# 动作组
+cp ActionGroups/*.d6a /home/ubuntu/software/arm_pc/ActionGroups/
+# 离线依赖
+sudo pip3 install --no-index --find-links=pkgs dt-apriltags
 ```
 
 ## 代码入库检查清单
 
-- [ ] ROS 版本（Humble / Melodic / 其他）
-- [ ] 主控型号（Jetson / 树莓派）
-- [ ] 依赖列表（requirements.txt / rosdep）
+- [ ] ROS 版本（Melodic / Noetic）
+- [ ] 主控型号（Jetson Nano / Orin Nano）
+- [ ] 依赖列表
 - [ ] 一键启动命令
-- [ ] 关键 topic / service / action 列表
-- [ ] TF 树与坐标系约定
+- [ ] 关键 topic / service / action
+- [ ] TF 树与坐标系
 - [ ] 相机/机械臂标定文件
-- [ ] 底盘参数（轮径、减速比、PID）
-- [ ] 已知问题与注意事项
-- [ ] 实机验证记录
+- [ ] 底盘参数
+- [ ] 已知问题
 
 ## Git 约定
 
 - `main`：可运行、可演示的稳定版本。
 - `feature/<name>`：单个功能开发。
 - `test/<name>`：低温/冰面测试分支。
-- 提交信息用中文或英文均可，但要说清楚“改了什么、为什么”。
 
 ## 不要提交
 
@@ -45,12 +77,3 @@ code/
 - `.env`、SSH 私钥、Wi-Fi 密码、账号 token
 - 含个人信息的报名表、身份证号、手机号
 - 大体积 rosbag / 视频（用 Git LFS 或外链）
-
-## 大文件
-
-rosbag、视频、点云等大文件建议用 Git LFS：
-
-```bash
-git lfs install
-git lfs track "*.bag" "*.mcap" "*.mp4"
-```
