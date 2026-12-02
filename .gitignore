@@ -1,0 +1,38 @@
+# ROS2
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Data
+*.bag
+*.mcap
+*.db3
+*.mp4
+*.avi
+
+# Logs
+*.log
