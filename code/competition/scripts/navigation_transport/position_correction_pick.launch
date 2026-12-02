@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<!--自动拾取主启动文件("开始安全任务"平地流程)
+    1. AprilTag 卡片识别: get_tags
+    2. 紫色平台: 计数 get_boxes + 夹取 cube_lab_pick(备用 core_pick_color)
+    3. 底盘对齐颜色由参数 /position_correction/target_color 指定-->
+<launch>
+    <arg name="debug"               default="false"/>
+    <arg name="broadcast"           default="false"/>
+    <arg name="target_color"  default="red" />
+    <arg name="map"         default="explore"/>
+    <arg name="app"         default="false"/>
+    <arg name="sim"         default="false"/>
+    <arg name="master_name"  default="/"/>
+    <arg name="robot_name"   default="/"/>
+    <arg name="frame_prefix" default="/"/>
+    <arg name="drive_type"  default="diff-corrected"/>
+
+    <!--紫色平台夹取后端: cube_lab_pick(默认, 形状+颜色) 或 core_pick_color(备用, 纯颜色)-->
+    <arg name="purple_pick_ns" default="/cube_lab_pick"/>
+    <!--是否同时启动备用节点 core_pick_color(仅用于调试/切换, 正常不启动)-->
+    <arg name="use_core_pick_backup" default="false"/>
+
+    <arg name="map_frame"    default="map"/>
+
+    <!--自定义深度摄像头名称(custom depth camera name)-->
+    <arg name="depth_camera_name"   default="depth_cam"/>
+
+    <!--自定义深度摄像头rgb话题名称(custom depth camera rgb topic name)-->
+    <arg name="image_topic"         default="image_raw"/>
+
+    <!--ActionGroups 动作组目录(cube_lab_pick / get_boxes 使用, 本机实际路径, .d6a 为 SQLite 格式)-->
+    <arg name="action_groups_path"  default="/home/ubuntu/software/arm_pc/ActionGroups"/>
+
+    <rosparam file="$(find competition)/config/config.yaml" command="load"/>
+    <!--麦克风节点-->
+    <include file="$(find competition)/launch/mic_init.launch"/>
+
+    <!--读取地图节点-->
+    <include file="$(find competition)/launch/include/load_map.launch">
+        <arg name="map"         value="$(arg map)"/>
+        <arg name="robot_name"  value="$(arg robot_name)"/>
+    </include>
+
+    <!--机器人控制节点-->
+    <include file="$(find competition)/launch/include/robot.launch">
+        <arg name="sim"         value="$(arg sim)"/>
+        <arg name="app"         value="$(arg app)"/>
+        <arg name="use_joy"     value="false"/>
+        <arg name="robot_name"  value="$(arg robot_name)"/>
+        <arg name="master_name" value="$(arg master_name)"/>
+    </include>
+
+    <!--AprilTag 卡片识别-->
+    <node pkg="competition" type="get_tags.py" name="get_tags" output="screen">
+        <param name="image_topic"        value="/astra_camera/rgb/image_raw"/>
+        <param name="tag_family"         value="tag36h11"/>
+        <param name="detect_timeout_sec" value="30.0"/>
+        <param name="display"            value="false"/>
+    </node>
+
+    <!--运动学节点(chassis driver)-->
+    <include file="$(find competition)/launch/kinematics_node.launch">
+    </include>
+
+    <!--启动导航-->
+    <include file="$(find competition)/launch/include/navigation_base.launch">
+        <arg name="drive_type"  value="$(arg drive_type)"/>
+        <arg name="robot_name"  value="$(arg robot_name)"/>
+        <arg name="master_name" value="$(arg master_name)"/>
+    </include>
+
+    <!--对齐(对齐颜色由主控通过参数 /position_correction/target_color 下发)-->
+    <node name="position_correction" pkg="competition" type="automatic_pick.py" output="screen">
+        <param name="debug"                 value="$(arg debug)"/>
+        <param name="broadcast"                 value="$(arg broadcast)"/>
+    </node>
+
+    <!--形状识别-->
+    <node name="shape_recognition" pkg="competition" type="shape_recognition_down.py" output="screen" respawn="true">
+    </node>
+
+    <!--紫色平台蓝色正方体计数(只统计蓝色, 每个蓝色轮廓都算正方体)-->
+    <node pkg="competition" type="get_boxes.py" name="get_boxes" output="screen">
+        <param name="image_topic"        value="/gemini_camera/rgb/image_raw"/>
+        <param name="lab_config_path"    value="/home/ubuntu/software/lab_tool/lab_config.yaml"/>
+        <param name="action_groups_path" value="$(arg action_groups_path)"/>
+        <param name="align_action"       value="navigation_pick_init"/>
+        <param name="lab_colors"         value="[blue]"/>
+        <param name="objects_as_cubes"   value="true"/>
+        <param name="count_samples"      value="5"/>
+        <param name="count_sample_gap"   value="0.15"/>
+    </node>
+
+    <!--紫色平台蓝色正方体夹取(主: 形状+颜色; 启用备用时自动关闭)-->
+    <node unless="$(arg use_core_pick_backup)" pkg="competition" type="cube_lab_pick.py"
+          name="cube_lab_pick" output="screen" respawn="true">
+        <param name="image_topic"        value="/gemini_camera/rgb/image_raw"/>
+        <param name="lab_config_path"    value="/home/ubuntu/software/lab_tool/lab_config.yaml"/>
+        <param name="action_groups_path" value="$(arg action_groups_path)"/>
+        <param name="init_action"        value="navigation_pick_init"/>
+        <param name="align_action"       value="navigation_pick_init"/>
+        <param name="pick_action"        value="navigation_pick"/>
+        <param name="lab_colors"         value="[blue]"/>
+    </node>
+
+    <!--备用: 核心区纯颜色定位夹取(与上面的流程一致, 不做形状分类)
+        用法: use_core_pick_backup:=true 并 purple_pick_ns:=/core_pick_color
+        (两者只应启用一个, 避免同时抢 /controller/cmd_vel)-->
+    <node if="$(arg use_core_pick_backup)" pkg="competition" type="core_pick_color.py"
+          name="core_pick_color" output="screen" respawn="true">
+        <param name="image_topic"        value="/gemini_camera/rgb/image_raw"/>
+        <param name="lab_config_path"    value="/home/ubuntu/software/lab_tool/lab_config.yaml"/>
+        <param name="action_groups_path" value="$(arg action_groups_path)"/>
+        <param name="init_action"        value="navigation_pick_init"/>
+        <param name="align_action"       value="navigation_pick_init"/>
+        <param name="pick_action"        value="navigation_pick"/>
+        <param name="lab_colors"         value="[blue]"/>
+        <param name="target_color"       value=""/>
+        <param name="min_squareness"     value="0.0"/>
+        <param name="report_colors"      value="false"/>
+    </node>
+
+    <!--总控制(紫色平台颜色键 / 正方体颜色键, 需与 lab_config.yaml 一致)-->
+    <node name="voice_control_navigation" pkg="competition" type="voice_control_navigation.py" output="screen" ns='$(arg master_name)'>
+        <param name="map_frame"              value="$(arg map_frame)"/>
+        <param name="purple_platform_color"  value="purple_box"/>
+        <param name="cube_color"             value="blue"/>
+        <param name="purple_pick_ns"         value="$(arg purple_pick_ns)"/>
+    </node>
+
+    <include file="$(find competition)/launch/rviz_navigation.launch"/>
+</launch>
